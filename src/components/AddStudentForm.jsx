@@ -1,22 +1,40 @@
 import React, { useState } from "react";
 
-function AddStudentForm({ addStudent }) {
+function AddStudentForm({ addStudent, students, totalMarks }) {
   const [name, setName] = useState("");
   const [marks, setMarks] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!name || !marks) return;
+    if (!name || marks === "") return;
+
+    // Duplicate check
+    const exists = students.some(
+      (stu) => stu.name.toLowerCase() === name.toLowerCase()
+    );
+    if (exists) {
+      alert("⚠️ This student has been recorded previously!");
+      return;
+    }
+
+    // Marks validation
+    const marksValue = Number(marks);
+    if (marksValue < 0 || marksValue > totalMarks) {
+      alert(`⚠️ Marks should be between 0 and ${totalMarks}`);
+      return;
+    }
+    if(totalMarks===0){
+      alert("⚠️ Please set the total marks of the test first!");
+      return;
+    }
 
     const newStudent = {
-      id: Date.now(), // unique id
+      id: Date.now(),
       name,
-      marks: Number(marks),
+      marks: marksValue,
     };
 
     addStudent(newStudent);
-
-    // reset form
     setName("");
     setMarks("");
   };
@@ -32,12 +50,12 @@ function AddStudentForm({ addStudent }) {
       />
       <input
         type="number"
-        placeholder="Marks"
+        placeholder={`Marks (0-${totalMarks})`}
         value={marks}
         onChange={(e) => setMarks(e.target.value)}
         className="border p-2 rounded w-1/4"
       />
-      <button type="submit" className="bg-blue-500 text-white px-4 rounded cursor-pointer">
+      <button type="submit" className="bg-blue-500 text-white px-4 rounded">
         Add
       </button>
     </form>
